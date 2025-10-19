@@ -109,7 +109,7 @@ module Ecosystem
       nuspec_metadata = parse_nuspec_metadata(package[:name], item["version"])
 
       {
-        name: package[:name].try(:downcase),
+        name: package[:name]&.downcase,
         description: description(item),
         homepage: item["projectUrl"],
         keywords_array: Array(item["tags"]).reject(&:blank?),
@@ -117,7 +117,7 @@ module Ecosystem
                                     package_name: package[:name], version: item["version"]),
         releases: package[:releases],
         licenses: item["licenseExpression"],
-        downloads: package[:download_stats]['data'].try(:first).try(:fetch,'totalDownloads'),
+        downloads: package[:download_stats]['data']&.first&.fetch('totalDownloads'),
         downloads_period: 'total',
         download_stats: package[:download_stats],
         
@@ -364,7 +364,7 @@ module Ecosystem
 
     def version_downloads(pkg_metadata, version)
       return nil unless pkg_metadata[:download_stats] && pkg_metadata[:download_stats]['data'].present?
-      pkg_metadata[:download_stats]['data'][0]['versions'].find{|v| v['version'] == version}.try(:fetch,'downloads')
+      pkg_metadata[:download_stats]['data'][0]['versions'].find{|v| v['version'] == version}&.fetch('downloads')
     rescue
       nil
     end
@@ -489,7 +489,7 @@ module Ecosystem
       low_bound = range[0]
       high_bound = range[-1]
       low_number = parts[0].strip
-      high_number = parts[1].try(:strip)
+      high_number = parts[1]&.strip
 
       # lowest
       low_sign = low_bound == "[" ? ">=" : ">"

@@ -55,7 +55,7 @@ module Ecosystem
         name: pkg_metadata["name"],
         description: pkg_metadata["info"],
         homepage: pkg_metadata["homepage_uri"],
-        licenses: pkg_metadata.fetch("licenses", []).try(:join, ","),
+        licenses: pkg_metadata.fetch("licenses", [])&.join(","),
         repository_url: repository_url(pkg_metadata),
         downloads: pkg_metadata["downloads"],
         downloads_period: "total",
@@ -81,7 +81,7 @@ module Ecosystem
         {
           number: number,
           published_at: v["created_at"],
-          licenses: v.fetch("licenses", []).try(:join, ","),
+          licenses: v.fetch("licenses", [])&.join(","),
           integrity: "sha256-" + v["sha"],
           metadata: {
             platform: v["platform"],

@@ -20,7 +20,7 @@ class MaintainersController < ApplicationController
 
   def show
     @registry = Registry.find_by_name!(params[:registry_id])
-    @maintainer = @registry.maintainers.find_by(login: params[:id]) || @registry.maintainers.find_by!(uuid: params[:id])
+    @maintainer = maintainer
 
     raise ActiveRecord::RecordNotFound if @maintainer.blank?
 
@@ -43,7 +43,13 @@ class MaintainersController < ApplicationController
 
   def namespaces
     @registry = Registry.find_by_name!(params[:registry_id])
-    @maintainer = @registry.maintainers.find_by(login: params[:id]) || @registry.maintainers.find_by!(uuid: params[:id])
+    @maintainer = maintainer
     @pagy, @namespaces = pagy_array(@maintainer.namespaces)
+  end
+
+  private
+
+  def maintainer
+    @registry.maintainers.find_by(login: params[:id]) || @registry.maintainers.find_by!(uuid: params[:id])
   end
 end

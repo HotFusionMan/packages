@@ -1,6 +1,6 @@
 class FundingController < ApplicationController
   def index
-    @registries = Registry.all.sort_by{|r| -r.funded_packages_count }
+    @registries = Registry.order(Arel.sql("COALESCE((metadata ->> 'funded_packages_count')::text::integer, 0)").desc)
   end
 
   def show
@@ -9,7 +9,7 @@ class FundingController < ApplicationController
   end
 
   def platforms
-    @registries = Registry.all.sort_by{|r| -r.funded_packages_count }
+    @registries = Registry.order(Arel.sql("COALESCE((metadata ->> 'funded_packages_count')::text::integer, 0)").desc)
     @domains = Package.funding_domains.first(100)
   end
 end

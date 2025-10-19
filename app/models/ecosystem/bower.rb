@@ -100,7 +100,7 @@ module Ecosystem
     end
 
     def keywords(bower_json)
-      k = bower_json['keywords'].try(:reject, &:blank?)
+      k = bower_json['keywords']&.reject(&:blank?)
       
       k = k.flatten if k.is_a?(Array)
 

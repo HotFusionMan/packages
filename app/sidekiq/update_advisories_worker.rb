@@ -3,6 +3,6 @@ class UpdateAdvisoriesWorker
   sidekiq_options lock: :until_executed, lock_expiration: 2.hours.to_i
 
   def perform(package_id)
-    Package.find_by_id(package_id).try(:update_advisories)
+    Package.find_by_id(package_id)&.(:update_advisories)
   end
 end

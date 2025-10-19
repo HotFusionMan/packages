@@ -88,7 +88,7 @@ class Version < ApplicationRecord
   end
 
   def related_versions
-    @related_versions ||= package.try(:versions).try(:sort)
+    @related_versions ||= package&.versions&.sort
   end
 
   def version_index
@@ -194,7 +194,7 @@ class Version < ApplicationRecord
     if semantic_version && semantic_version.pre.present?
       true
     else
-      case package.try(:ecosystem)
+      case package&.ecosystem
       when "rubygems"
         !!number[/[a-zA-Z]/]
       when "pypi"

@@ -12,7 +12,7 @@ module Ecosystem
         type: 'npm',
         namespace: namespace,
         name: package.name.split('/').last.encode('iso-8859-1'),
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 
@@ -90,7 +90,7 @@ module Ecosystem
       
       h = {
         name: package["_id"],
-        description: latest_version["description"].try(:delete, "\u0000"),
+        description: latest_version["description"]&.delete("\u0000"),
         homepage: homepage(package),
         keywords_array: Array.wrap(latest_version.fetch("keywords", [])).flatten.reject(&:blank?),
         licenses: licenses(latest_version),
@@ -114,12 +114,12 @@ module Ecosystem
     def repository_url(package, latest_version)
       repo = latest_version.fetch("repository", {})
       repo = repo[0] if repo.is_a?(Array)
-      repo_url = repo.try(:fetch, "url", nil)
+      repo_url = repo&.fetch("url", nil)
 
       if repo_url.blank?
         repo = package.fetch("repository", {})
         repo = repo[0] if repo.is_a?(Array)
-        repo_url = repo.try(:fetch, "url", nil)
+        repo_url = repo&.fetch("url", nil)
       end
 
       url = repo_fallback(repo_url, package["homepage"])

@@ -7,7 +7,7 @@ module Ecosystem
         type: purl_type,
         namespace: group_id,
         name: artifact_id,
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 

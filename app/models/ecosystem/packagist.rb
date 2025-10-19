@@ -12,7 +12,7 @@ module Ecosystem
         type: purl_type,
         namespace: package.name.split('/').first,
         name: package.name.split('/').last,
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 
@@ -80,7 +80,7 @@ module Ecosystem
 
       {
         name: pkg_metadata["name"],
-        description: pkg_metadata["description"].try(:delete, "\u0000"),
+        description: pkg_metadata["description"]&.delete("\u0000"),
         homepage: latest_version["homepage"],
         keywords_array: Array.wrap(latest_version["keywords"]).reject(&:blank?),
         licenses: Array.wrap(latest_version["license"]).join(","),

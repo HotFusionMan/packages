@@ -11,7 +11,7 @@ module Ecosystem
         type: 'apk',
         namespace: 'postmarketos',
         name: package.name.encode('iso-8859-1'),
-        version: version.try(:number).try(:encode,'iso-8859-1'),
+        version: version&.number&.encode('iso-8859-1'),
         qualifiers: { 'arch' => package.metadata['architecture'] }
       }
     end

@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.4.7'
+ruby '3.4.2'
 
 # Rails components
 gem "activemodel", "~> 8.0.0"
@@ -61,6 +61,8 @@ gem 'csv'
 gem 'bootstrap-icons', require: 'bootstrap_icons'
 gem 'ostruct'
 gem 'matrix'
+gem 'maintenance_tasks'
+gem 'fast_count'
 
 group :development do
   gem "web-console"

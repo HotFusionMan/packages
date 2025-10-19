@@ -12,7 +12,7 @@ class Dependency < ApplicationRecord
   def find_package_id
     registry = Registry.find_by_ecosystem(ecosystem)
     return unless registry
-    registry.packages.find_by(name: package_name).try(:id)
+    registry.packages.find_by(name: package_name)&.id
   end
 
   def update_package_id

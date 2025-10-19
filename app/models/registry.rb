@@ -9,6 +9,10 @@ class Registry < ApplicationRecord
 
   scope :not_docker, -> { where.not(ecosystem: 'docker') }
 
+  store_accessor :metadata, funded_packages_count: :integer
+
+  after_create :normalize_url
+
   def self.find_by_name!(name)
     name = 'cocoapods.org' if name == 'cocoapod.org'
     Registry.find_by!(name: name)
@@ -33,7 +37,7 @@ class Registry < ApplicationRecord
   def sync_in_batches?
     ecosystem_instance.sync_in_batches?
   end
-  
+
   def self.sync_in_batches
     Registry.all.select(&:sync_in_batches?)
   end
@@ -140,9 +144,9 @@ class Registry < ApplicationRecord
     package_metadata[:ecosystem] = ecosystem.downcase
 
      # clean up incorrectly named package records
-    if package_metadata[:name] != name 
+    if package_metadata[:name] != name
       # example: request 'aracnid_utils' from pypi but get 'aracnid-utils' back
-      packages.find_by_name(name).try(:destroy)
+      packages.find_by_name(name)&.destroy
     end
 
     package = packages.find_or_initialize_by(name: package_metadata[:name])
@@ -170,7 +174,7 @@ class Registry < ApplicationRecord
       new_versions.each_slice(100) do |s|
         Version.upsert_all(s, unique_by: [:package_id, :number])
       end
-      
+
       all_deps = []
       all_versions = package.versions
 
@@ -188,10 +192,10 @@ class Registry < ApplicationRecord
           dep.merge(version_id: version.id)
         end
       end
-      
+
       all_deps.flatten.each_slice(100) do |s|
         # TODO upsert dependencies instead
-        Dependency.insert_all(s) 
+        Dependency.insert_all(s)
       end
     end
 
@@ -223,7 +227,7 @@ class Registry < ApplicationRecord
   rescue
     nil
   end
-  
+
   def purl_type
     ecosystem_instance.purl_type
   end
@@ -340,7 +344,7 @@ class Registry < ApplicationRecord
         puts "Error syncing missing packages for #{namespace}"
       end
     end
-  end 
+  end
 
   def keywords
     Rails.cache.fetch("registries_keywords/#{id}", expires_in: 1.week) do
@@ -371,7 +375,7 @@ class Registry < ApplicationRecord
   def least_recently_synced_package_id
     Rails.cache.fetch("least_recently_synced_package_id/#{id}", expires_in: 1.hour) do
       return nil if outdated_packages_count.zero?
-      packages.active.outdated.order('last_synced_at asc').first.try(:id)
+      packages.active.outdated.order('last_synced_at asc').first&.id
     end
   end
 
@@ -415,34 +419,34 @@ class Registry < ApplicationRecord
 
   def find_critical_packages
     # only calculate critical packages for registries with more than 4000 packages
-    return if packages_count < 4_000 
-  
+    return if packages_count < 4_000
+
     if downloads > 0 && ecosystem != 'hackage' # hackage download numbers are not reliable
-  
+
       # remove all existing critical packages
       packages.critical.update_all(critical: false)
-  
+
       target_downloads = (downloads * 0.8).round
-  
+
       count = 0
       critical_packages = []
-      packages.active.order('downloads desc nulls last').each_instance do |p| 
+      packages.active.order('downloads desc nulls last').each_instance do |p|
         count += p.downloads
         critical_packages << p
         break if count > target_downloads
       end
-  
+
       critical_packages.map(&:id).in_groups_of(1000, false) do |group|
         Package.where(id: group).update_all(critical: true)
       end
-  
+
     elsif dependent_repos_count > 0
-  
+
       # remove all existing critical packages
       packages.critical.update_all(critical: false)
-  
+
       target_dependent_repos_count = (dependent_repos_count * 0.8).round
-  
+
       count = 0
       critical_packages = []
       packages.active.order('dependent_repos_count desc nulls last').each_instance do |p|
@@ -450,10 +454,14 @@ class Registry < ApplicationRecord
         critical_packages << p
         break if count > target_dependent_repos_count
       end
-  
+
       critical_packages.map(&:id).in_groups_of(1000, false) do |group|
         Package.where(id: group).update_all(critical: true)
       end
     end
+  end
+
+  def normalize_url
+    update(url: url.to_s.downcase.sub(/\/+$/, ''))
   end
 end

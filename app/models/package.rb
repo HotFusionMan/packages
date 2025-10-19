@@ -30,7 +30,7 @@ class Package < ApplicationRecord
   scope :without_rankings, -> { where('length(rankings::text) = 2') }
   scope :top, -> (percent = 1) { where("(rankings->>'average')::text::float < ?", percent) }
  
-  scope :repository_url, ->(repository_url) { where("lower(repository_url) = ?", repository_url.try(:downcase)) }
+  scope :repository_url, ->(repository_url) { where("lower(repository_url) = ?", repository_url&.downcase) }
 
   scope :outdated, -> { where('last_synced_at < ?', 1.month.ago) }
 
@@ -219,11 +219,11 @@ class Package < ApplicationRecord
   end
 
   def set_latest_release_published_at
-    self.latest_release_published_at = (latest_version.try(:published_at).presence || updated_at)
+    self.latest_release_published_at = (latest_version&.published_at.presence || updated_at)
   end
 
   def set_latest_release_number
-    self.latest_release_number = latest_version.try(:number)
+    self.latest_release_number = latest_version&.number
   end
 
   def set_latest_on_latest_version
@@ -237,7 +237,7 @@ class Package < ApplicationRecord
   end
 
   def set_first_release_published_at
-    self.first_release_published_at = first_version.try(:published_at)
+    self.first_release_published_at = first_version&.published_at
   end
 
   def combine_keywords_and_topics
@@ -335,7 +335,7 @@ class Package < ApplicationRecord
   end
 
   def update_integrities_async
-    return if versions.first.try(:download_url).blank?
+    return if versions.first&.download_url.blank?
     versions.each_instance(&:update_integrity_async)
   end
 
@@ -750,7 +750,7 @@ class Package < ApplicationRecord
     pkgs = advisories.map{|a| a['packages'].map{|p| [p['ecosystem'],p['package_name']]} }.uniq.flatten(1)
     pkgs.each do |ecosystem, package_name|
       Registry.where(ecosystem: ecosystem).each do |registry|
-        registry.packages.find_by_name(package_name).try(:update_advisories_async)
+        registry.packages.find_by_name(package_name)&.update_advisories_async
       end
     end
   end
@@ -813,7 +813,7 @@ class Package < ApplicationRecord
           end
         end
         
-        next_url = response.headers['link'].split(',').find{|l| l.include?('rel="next"')}.try(:split, ';').try(:first).try(:gsub, /<|>/, '').try(:strip)
+        next_url = response.headers['link'].split(',').find{|l| l.include?('rel="next"')}&.split(';')&.first&.gsub(/<|>/, '')&.strip
       end
     end
   rescue

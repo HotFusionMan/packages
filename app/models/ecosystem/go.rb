@@ -12,7 +12,7 @@ module Ecosystem
         type: purl_type,
         namespace: namespace,
         name: name,
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 
@@ -155,7 +155,7 @@ module Ecosystem
 
     def fetch_version_status(html_resp, version_number)
       html_resp.css(".Version-tag a").each do |link|
-        return link.parent.css('~ .Version-commitTime').first.css('.go-Chip').try(:text).presence if link.text == version_number
+        return link.parent.css('~ .Version-commitTime').first.css('.go-Chip')&.text.presence if link.text == version_number
       end
       nil
     end
@@ -177,7 +177,7 @@ module Ecosystem
           .map do |dep|
             {
               package_name: dep[:name],
-              requirements: dep[:requirement].try(:delete, "\u0000"),
+              requirements: dep[:requirement]&.delete("\u0000"),
               kind: dep[:type],
               ecosystem: self.class.name.demodulize.downcase,
             }

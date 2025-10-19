@@ -84,7 +84,7 @@ module Ecosystem
     end
 
     def ecosystem_name(ecosystem)
-      find(ecosystem).try(:formatted_name) || ecosystem
+      find(ecosystem)&.formatted_name || ecosystem
     end
 
     def dependencies_metadata(_name, _version, _package)
@@ -177,7 +177,7 @@ module Ecosystem
         type: purl_type,
         namespace: nil,
         name: package.name.encode('iso-8859-1'),
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 
@@ -194,11 +194,19 @@ module Ecosystem
     end
 
     def self.purl_type_to_ecosystem(purl_type)
-      list.find { |p| p.purl_type == purl_type }.try(:lowercase_name)
+      unless @purl_type_to_ecosystem
+        @purl_type_to_ecosystem = {}
+        list.each { |p| @purl_type_to_ecosystem[p.purl_type] = p.lowercase_name }
+      end
+      @purl_type_to_ecosystem[purl_type]
     end
 
     def self.purl_type_to_namespace_separator(purl_type)
-      list.find { |p| p.purl_type == purl_type }.try(:namespace_separator)
+      unless @purl_type_to_namespace_separator
+        @purl_type_to_namespace_separator = {}
+        list.each { |p| @purl_type_to_namespace_separator[p.purl_type] = p.namespace_separator }
+      end
+      @purl_type_to_namespace_separator[purl_type]
     end
 
     def namespace_package_names(namespace)
@@ -236,9 +244,9 @@ module Ecosystem
     end
 
     def get(url, options = {})
-      Oj.load(get_raw(url, options))
+      JSON.load(get_raw(url, options))
     end
-    
+
     def get_html(url, options = {})
       Nokogiri::HTML(get_raw(url, options))
     end

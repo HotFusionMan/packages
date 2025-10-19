@@ -54,10 +54,10 @@ module Ecosystem
       end
       {
         name: package["name"],
-        homepage: links.except("github").first.try(:last),
+        homepage: links.except("github").first&.last,
         repository_url: links["github"],
         description: package["meta"]["description"],
-        licenses: repo_fallback(package["meta"].fetch("licenses", []).join(","), links.except("github").first.try(:last)),
+        licenses: repo_fallback(package["meta"].fetch("licenses", []).join(","), links.except("github").first&.last),
         releases: package['releases'],
         downloads: package['downloads']['all'],
         downloads_period: 'total'

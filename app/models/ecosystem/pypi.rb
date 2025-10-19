@@ -12,7 +12,7 @@ module Ecosystem
         type: purl_type,
         namespace: nil,
         name: package.name.downcase.gsub('_', '-'),
-        version: version.try(:number).try(:encode,'iso-8859-1')
+        version: version&.number&.encode('iso-8859-1')
       }
     end
 
